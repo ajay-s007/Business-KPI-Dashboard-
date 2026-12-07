@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Churn | Business KPI Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--navy:#14243a;--blue:#2563eb;--teal:#0f9d8a;--red:#dc5a67;--bg:#f3f6fb;--ink:#1c2b3d;--muted:#64748b;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+header{background:var(--navy);color:white;padding:25px max(18px,calc((100% - 1180px)/2))}
+header h1{margin:0 0 7px;font-size:clamp(22px,4vw,32px)}header p{margin:0;color:#d5dfed;font-size:14px}
+main{max-width:1180px;margin:22px auto;padding:0 16px}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:white;padding:16px;border-radius:14px;margin-bottom:16px;box-shadow:0 2px 10px #14243a0c}
+label{font-size:12px;color:var(--muted);font-weight:bold;display:block;margin-bottom:6px}
+select{width:100%;padding:11px;border:1px solid #d6deea;border-radius:8px;background:white;color:var(--ink);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.card,.panel{background:var(--card);border-radius:14px;padding:17px;box-shadow:0 2px 10px #14243a0c}
+.kpi-label{font-size:12px;color:var(--muted);font-weight:bold}.kpi-value{font-size:clamp(22px,3vw,30px);font-weight:800;margin:9px 0 4px}.kpi-note{font-size:12px;color:var(--muted)}
+.churn{color:var(--red)}.retention{color:var(--teal)}.risk{color:#c27b19}.tenure{color:var(--blue)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.panel h2{font-size:16px;margin:0 0 5px}.sub{font-size:12px;color:var(--muted);margin:0 0 12px}.chart-wrap{height:245px;position:relative}
+.insight{background:#f0f5ff;border-left:3px solid var(--blue);padding:10px 12px;border-radius:6px;margin-top:12px;font-size:13px;line-height:1.5}
+.table-panel{margin-top:14px;overflow-x:auto}.table-panel table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e8edf4}th{color:var(--muted);font-size:11px;text-transform:uppercase}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 12px}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.chart-wrap{height:225px}}
+</style>
+</head>
+<body>
+<header><h1>Customer Churn – Business KPI Dashboard</h1><p>Interactive view of churn, retention, revenue risk and customer segments · Synthetic sample dataset</p></header>
+<main>
+<section class="filters" aria-label="Dashboard filters">
+ <div><label for="contractFilter">CONTRACT TYPE</label><select id="contractFilter"><option value="All">All contracts</option><option>Month-to-Month</option><option>One Year</option><option>Two Year</option></select></div>
+ <div><label for="tenureFilter">TENURE</label><select id="tenureFilter"><option value="All">All tenure</option><option value="0-12">0–12 months</option><option value="13-24">13–24 months</option><option value="25+">25+ months</option></select></div>
+ <div><label for="paymentFilter">PAYMENT METHOD</label><select id="paymentFilter"><option value="All">All payment methods</option><option>Credit Card</option><option>Bank Transfer</option><option>UPI</option><option>Debit Card</option></select></div>
+</section>
+<section class="kpis" aria-label="Key performance indicators">
+ <div class="card"><div class="kpi-label">TOTAL CUSTOMERS</div><div class="kpi-value" id="total">15</div><div class="kpi-note">Customers in selected segment</div></div>
+ <div class="card"><div class="kpi-label">CHURN RATE</div><div class="kpi-value churn" id="churnRate">46.67%</div><div class="kpi-note">Churned ÷ total customers</div></div>
+ <div class="card"><div class="kpi-label">RETENTION RATE</div><div class="kpi-value retention" id="retentionRate">53.33%</div><div class="kpi-note">Retained ÷ total customers</div></div>
+ <div class="card"><div class="kpi-label">MONTHLY REVENUE AT RISK</div><div class="kpi-value risk" id="risk">₹409.93</div><div class="kpi-note">Churned customers’ monthly charges</div></div>
+ <div class="card"><div class="kpi-label">AVERAGE TENURE</div><div class="kpi-value tenure" id="avgTenure">18.9 mo</div><div class="kpi-note">Mean completed months</div></div>
+ <div class="card"><div class="kpi-label">CHURNED CUSTOMERS</div><div class="kpi-value churn" id="churned">7</div><div class="kpi-note">Customers marked “Yes”</div></div>
+ <div class="card"><div class="kpi-label">RETAINED CUSTOMERS</div><div class="kpi-value retention" id="retained">8</div><div class="kpi-note">Customers marked “No”</div></div>
+ <div class="card"><div class="kpi-label">AVG. MONTHLY CHARGE</div><div class="kpi-value" id="avgCharge">₹86.66</div><div class="kpi-note">Across selected customers</div></div>
+</section>
+<section class="charts">
+ <article class="panel"><h2>Churn vs Retention</h2><p class="sub">Customer count by churn status</p><div class="chart-wrap"><canvas id="statusChart"></canvas></div><div class="insight" id="statusInsight">In this sample, 7 of 15 customers churned (46.67%).</div></article>
+ <article class="panel"><h2>Customers by Contract</h2><p class="sub">Churned and retained customers in each contract segment</p><div class="chart-wrap"><canvas id="contractChart"></canvas></div><div class="insight">All month-to-month customers in this small sample churned; no churn was observed in longer contracts.</div></article>
+ <article class="panel"><h2>Monthly Revenue at Risk by Payment</h2><p class="sub">Monthly charges from churned customers (INR)</p><div class="chart-wrap"><canvas id="paymentChart"></canvas></div><div class="insight">Use payment-method comparisons to decide where to investigate further; this sample does not establish why customers churned.</div></article>
+ <article class="panel"><h2>Tenure Distribution</h2><p class="sub">Customer count by tenure band</p><div class="chart-wrap"><canvas id="tenureChart"></canvas></div><div class="insight">Short-tenure customers deserve early-retention attention. Compare cohorts over time before drawing conclusions.</div></article>
+</section>
+<section class="panel table-panel"><h2>Filtered customer summary</h2><p class="sub">A quick view of the currently selected segment</p><table><thead><tr><th>Contract</th><th>Customers</th><th>Churned</th><th>Churn rate</th><th>Revenue at risk / month</th></tr></thead><tbody id="summaryRows"></tbody></table></section>
+</main>
+<footer>Definitions: Churn rate = churned ÷ total × 100 · Retention rate = retained ÷ total × 100 · Revenue at risk = sum of monthly charges for churned customers · Average tenure = mean tenure months.<br>Training project using 15 synthetic records. Descriptive analysis only; not a predictive model.</footer>
+<script>
+const data=[
+["CUST-1001","Female",34,12,"Basic",49.99,599.88,"Month-to-Month",3,"Credit Card","Yes"],
+["CUST-1002","Male",45,24,"Pro",79.99,1919.76,"One Year",1,"Bank Transfer","No"],
+["CUST-1003","Female",29,6,"Basic",49.99,299.94,"Month-to-Month",5,"UPI","Yes"],
+["CUST-1004","Male",52,36,"Enterprise",149.99,5399.64,"Two Year",0,"Credit Card","No"],
+["CUST-1005","Female",41,8,"Pro",79.99,639.92,"Month-to-Month",4,"Debit Card","Yes"],
+["CUST-1006","Male",31,18,"Basic",49.99,899.82,"One Year",2,"UPI","No"],
+["CUST-1007","Female",23,3,"Basic",49.99,149.97,"Month-to-Month",6,"Credit Card","Yes"],
+["CUST-1008","Male",60,48,"Enterprise",149.99,7199.52,"Two Year",1,"Bank Transfer","No"],
+["CUST-1009","Female",38,15,"Pro",79.99,1199.85,"One Year",2,"Credit Card","No"],
+["CUST-1010","Male",27,4,"Basic",49.99,199.96,"Month-to-Month",4,"UPI","Yes"],
+["CUST-1011","Female",49,30,"Enterprise",149.99,4499.70,"Two Year",0,"Credit Card","No"],
+["CUST-1012","Male",33,14,"Pro",79.99,1119.86,"Month-to-Month",3,"Debit Card","Yes"],
+["CUST-1013","Female",55,22,"Basic",49.99,1099.78,"One Year",1,"Bank Transfer","No"],
+["CUST-1014","Male",26,2,"Basic",49.99,99.98,"Month-to-Month",5,"UPI","Yes"],
+["CUST-1015","Female",43,40,"Enterprise",149.99,5999.60,"Two Year",1,"Credit Card","No"]
+].map(r=>({id:r[0],age:r[2],tenure:r[3],monthly:r[5],contract:r[7],payment:r[9],churn:r[10]}));
+let charts={};
+const money=n=>"₹"+n.toFixed(2);
+function chart(id,type,labels,datasets,extra={}){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"}},...extra}})}
+function update(){
+ const c=document.getElementById("contractFilter").value,t=document.getElementById("tenureFilter").value,p=document.getElementById("paymentFilter").value;
+ const rows=data.filter(x=>(c==="All"||x.contract===c)&&(p==="All"||x.payment===p)&&(t==="All"||(t==="0-12"?x.tenure<=12:t==="13-24"?x.tenure>=13&&x.tenure<=24:x.tenure>=25)));
+ const total=rows.length,yes=rows.filter(x=>x.churn==="Yes"),no=rows.filter(x=>x.churn==="No"),risk=yes.reduce((s,x)=>s+x.monthly,0),avg=total?rows.reduce((s,x)=>s+x.tenure,0)/total:0,charge=total?rows.reduce((s,x)=>s+x.monthly,0)/total:0;
+ document.getElementById("total").textContent=total;document.getElementById("churned").textContent=yes.length;document.getElementById("retained").textContent=no.length;
+ document.getElementById("churnRate").textContent=(total?yes.length/total*100:0).toFixed(2)+"%";
+ document.getElementById("retentionRate").textContent=(total?no.length/total*100:0).toFixed(2)+"%";
+ document.getElementById("risk").textContent=money(risk);document.getElementById("avgTenure").textContent=avg.toFixed(1)+" mo";document.getElementById("avgCharge").textContent=money(charge);
+ document.getElementById("statusInsight").textContent=total?`${yes.length} of ${total} selected customers churned (${(yes.length/total*100).toFixed(2)}%).`:"No customers match these filters.";
+ chart("statusChart","doughnut",["Churned","Retained"],[{data:[yes.length,no.length],backgroundColor:["#dc5a67","#0f9d8a"],borderWidth:0}]);
+ const contracts=["Month-to-Month","One Year","Two Year"];
+ chart("contractChart","bar",contracts,[{label:"Churned",data:contracts.map(k=>rows.filter(x=>x.contract===k&&x.churn==="Yes").length),backgroundColor:"#dc5a67"},{label:"Retained",data:contracts.map(k=>rows.filter(x=>x.contract===k&&x.churn==="No").length),backgroundColor:"#0f9d8a"}],{scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}}});
+ const methods=["Credit Card","Bank Transfer","UPI","Debit Card"];
+ chart("paymentChart","bar",methods,[{label:"Revenue at risk (INR/month)",data:methods.map(k=>rows.filter(x=>x.payment===k&&x.churn==="Yes").reduce((s,x)=>s+x.monthly,0)),backgroundColor:"#d69b35"}],{scales:{y:{beginAtZero:true}}});
+ const bands=["0–12 months","13–24 months","25+ months"], counts=[rows.filter(x=>x.tenure<=12).length,rows.filter(x=>x.tenure>=13&&x.tenure<=24).length,rows.filter(x=>x.tenure>=25).length];
+ chart("tenureChart","bar",bands,[{label:"Customers",data:counts,backgroundColor:"#3978d4"}],{scales:{y:{beginAtZero:true,ticks:{precision:0}}},plugins:{legend:{display:false}}});
+ document.getElementById("summaryRows").innerHTML=contracts.map(k=>{const a=rows.filter(x=>x.contract===k),b=a.filter(x=>x.churn==="Yes"),v=b.reduce((s,x)=>s+x.monthly,0);return `<tr><td>${k}</td><td>${a.length}</td><td>${b.length}</td><td>${a.length?(b.length/a.length*100).toFixed(1):"0.0"}%</td><td>${money(v)}</td></tr>`}).join("");
+}
+["contractFilter","tenureFilter","paymentFilter"].forEach(id=>document.getElementById(id).addEventListener("change",update));update();
+</script>
+</body>
+</html>
