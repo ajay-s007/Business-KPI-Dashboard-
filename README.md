@@ -71,7 +71,6 @@ Limitations
 This dashboard uses only 15 synthetic customer records. Findings are descriptive and do not establish causation or predict future churn. A larger dataset is required for stronger business conclusions.
 
 Author
-
 Ajay S
 B.E. Computer Science and Engineering
 Mahendra College of Engineering
